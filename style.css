@@ -1,0 +1,135 @@
+:root{--ink:#132a35;--brand:#1e3a6e;--line:#d3daea;--bg:#eef1f7;--tint:#e4eaf6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--brand);color:#fff}
+h1{margin:0;font-size:22px;letter-spacing:.01em}
+header button,header .btn{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
+nav{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;color:#566b75;border-radius:0;border-bottom:3px solid transparent}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+main{max-width:1200px;margin:auto;padding:16px}
+#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button,.btn{min-height:40px;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+header label{display:inline-flex;align-items:center;margin:0}
+button.plain{background:var(--tint);color:var(--ink)}
+header button.plain,header .btn.plain{background:#ffffff22;color:#fff}
+button.buy{background:#18753a}button.sell{background:#c45a00}
+.plus{color:#18753a;font-weight:700}.minus{color:#c2410c;font-weight:700}
+:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
+input,select{font:inherit;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+#tools input,#tools select{width:auto}
+#tools input[type=search]{flex:1;min-width:180px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--tint);font-size:14px;color:#566b75;white-space:nowrap}
+tr.expired td{background:#ffe3e1}tr.soon td{background:#fff1cf}
+td.low{color:#a3195b;font-weight:700}
+small{display:block;color:#8a4b00}
+.stat{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.stat b{display:block;font-size:24px}
+.menu summary{list-style:none;cursor:pointer;width:40px;height:40px;line-height:40px;text-align:center;font-size:22px;border-radius:8px;background:var(--tint)}
+.menu summary::-webkit-details-marker{display:none}
+.drop{position:fixed;z-index:10;display:flex;flex-direction:column;gap:4px;width:180px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003}
+dialog{border:0;border-radius:12px;padding:20px;width:min(420px,94vw);box-shadow:0 12px 40px #0005}
+dialog::backdrop{background:#0007}
+dialog h2{margin-top:0;font-size:19px}
+label{display:block;margin-bottom:10px}
+#error{color:#b3261e}
+@media (max-width:700px){
+  main{padding:12px}
+  .scroll{background:none;border:0;overflow:visible}
+  table,tbody,tr,td{display:block}
+  tr:has(th){display:none}
+  tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:relative;margin-bottom:10px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:10px}
+  tr.expired{background:#ffe3e1}tr.soon{background:#fff1cf}
+  td,tr.expired td,tr.soon td{border:0;padding:0;background:none;overflow-wrap:anywhere}
+  td::before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:#566b75}
+  td[data-label=No]{display:none}
+  td[data-label=Medicine],td[data-label=Change]{grid-column:1/-1;font-weight:700}
+  td[data-label=Medicine]{padding-right:48px}
+  td[data-label=Actions]{position:absolute;top:8px;right:8px}
+  td[data-label=Actions]::before,td[data-label=Medicine]::before{display:none}
+}
+th,td{border:1px solid #b4c3c9}
+.drop{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:240px;padding:10px}
+.menu:not([open]) .drop{display:none}
+.drop button{padding:8px 4px;font-weight:600}
+.drop .wide{grid-column:1/-1}
+@media (max-width:700px){
+  th,td{border:0}
+  tr{gap:0;padding:0;border-color:#b4c3c9}
+  td,tr.expired td,tr.soon td{padding:8px 10px;border-top:1px solid #b4c3c9;border-left:1px solid #b4c3c9}
+  td[data-label=Medicine],td[data-label=Change]{border-top:0;border-left:0}
+  td[data-label=Medicine]{padding:12px 56px 12px 10px;min-height:56px}
+  td[data-label=Actions]{border:0;padding:0}
+}
+button.plus{color:#18753a}button.minus{color:#c2410c}
+@media (max-width:700px){td[data-label=Unit],tr td[data-label="Exp Date"]{border-left:0}}
+@media (max-width:700px){
+  tr td[data-label=No]{display:block;position:absolute;top:12px;left:10px;border:0;padding:0;font-weight:700}
+  td[data-label=No]::before{content:none}
+  td[data-label=No]::after{content:"."}
+  tr td[data-label=Medicine]{padding-left:42px}
+}
+/* Report panels */
+#tools .date{display:flex;align-items:center;gap:6px;margin:0}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;width:100%}
+.panel{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:12px;padding:14px 16px}
+.panel.profit{border-top-color:#18753a}.panel.purchases{border-top-color:#2563a8}.panel.stock{border-top-color:#c45a00}.panel.top{border-top-color:#7b3fa0}
+.panel h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:17px}
+.panel em{font-size:12px;font-style:normal;font-weight:400;color:#566b75}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.line b{font-size:18px;white-space:nowrap}
+.line.key b{font-size:24px}
+.panel p{margin:6px 0 0;font-size:13px;color:#566b75}
+.panel ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.panel li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);counter-increment:n}
+.panel li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:#f0e7f5;text-align:center;font-size:13px;line-height:24px}
+.panel li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.panel li i{display:block;font-size:12px;font-style:normal;color:#566b75}
+/* Excel export choices */
+.choices{display:grid;gap:8px;margin-bottom:14px}
+.choice{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.choice input{flex:none;width:18px;min-height:18px;margin:0;accent-color:var(--brand)}
+.choice span{font-size:24px}
+.choice i{display:block;font-size:13px;font-style:normal;color:#566b75}
+.choice:has(:checked){border-color:var(--brand);background:var(--tint)}
+.choice:focus-within{outline:3px solid #e8a317;outline-offset:2px}
+@media (max-width:700px){#tools .date{width:100%}#tools .date input{flex:1}#tools .date{display:grid;grid-template-columns:48px 1fr}}
+/* Phone layout: one box per record, column names once at the top */
+@media (max-width:700px){
+  .scroll:has(tr){background:none;border:0;overflow:visible}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr{display:grid;align-items:center;gap:8px 3px;margin:0 0 12px;padding:14px 5px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr:has(th){display:grid;gap:2px 3px;padding:8px 5px;background:var(--tint)}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr.expired{background:#ffe3e1} #table:is(.inventory,.buy,.sell,.history,.reports) tr.soon{background:#fff1cf}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr>*{display:block;position:static;grid-column:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;font-size:13px;text-align:left;overflow-wrap:anywhere}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr>th{font-size:10px;line-height:1.2;white-space:normal}
+  #table:is(.inventory,.buy,.sell,.history,.reports) tr>td::before,#table:is(.inventory,.buy,.sell,.history,.reports) tr>td::after{content:none}
+  #table:is(.inventory,.buy,.sell,.history,.reports) .menu summary{width:26px;height:32px;line-height:32px;font-size:16px}
+  #table .drop{font-size:15px;text-align:center}
+  #table.inventory tr{grid-template-columns:18px 28px minmax(0,1fr) 28px 40px 46px 60px 26px;grid-template-areas:"no m m m m m m a" ". u q t e p v a"}
+  #table.inventory tr>:nth-child(1){grid-area:no;font-weight:700} #table.inventory tr>:nth-child(2){grid-area:m;font-size:15px;font-weight:700}
+  #table.inventory tr>:nth-child(3){grid-area:u} #table.inventory tr>:nth-child(n+4):nth-child(-n+8){text-align:right}
+  #table.inventory tr>td:nth-child(n+5):nth-child(-n+8){white-space:nowrap}
+  #table.inventory tr>:nth-child(4){grid-area:q} #table.inventory tr>:nth-child(5){grid-area:t;font-weight:700} #table.inventory tr>:nth-child(6){grid-area:e}
+  #table.inventory tr>:nth-child(7){grid-area:p} #table.inventory tr>:nth-child(8){grid-area:v} #table.inventory tr>:nth-child(9){grid-area:a}
+  #table.inventory tr>th:nth-child(9),#table:is(.buy,.sell,.reports) tr>th:nth-child(9){font-size:0}
+  #table.inventory small{display:inline;margin-left:6px;font-weight:400;font-size:12px}
+  #table:is(.buy,.sell,.reports) tr{grid-template-columns:50px 24px minmax(0,1fr) 30px 24px 46px 56px 26px;grid-template-areas:"m m m m m m m m" "d t p s q r v u"}
+  #table:is(.buy,.sell,.reports) tr>:nth-child(1){grid-area:d;font-size:11px;white-space:nowrap} #table:is(.buy,.sell,.reports) tr>:nth-child(2){grid-area:t;font-size:12px;white-space:nowrap}
+  #table:is(.buy,.sell,.reports) tr>:nth-child(3){grid-area:m;font-size:15px;font-weight:700} #table:is(.buy,.sell,.reports) tr>:nth-child(4){grid-area:p} #table:is(.buy,.sell,.reports) tr>:nth-child(5){grid-area:s}
+  #table:is(.buy,.sell,.reports) tr>:nth-child(n+6):nth-child(-n+8){text-align:right} #table:is(.buy,.sell,.reports) tr>td:nth-child(n+6):nth-child(-n+8){white-space:nowrap}
+  #table:is(.buy,.sell,.reports) tr>:nth-child(6){grid-area:q} #table:is(.buy,.sell,.reports) tr>:nth-child(7){grid-area:r} #table:is(.buy,.sell,.reports) tr>:nth-child(8){grid-area:v;font-weight:700}
+  #table:is(.buy,.sell,.reports) tr>:nth-child(9){grid-area:u} #table:is(.buy,.sell,.reports) tr>th:nth-child(2){font-size:9px}
+  #table.history tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"m d" "c c";gap:12px 6px;padding:18px 9px}
+  #table.history tr>:nth-child(1){grid-area:d;font-size:11px;text-align:right} #table.history tr>:nth-child(2){grid-area:m;font-size:15px;font-weight:700}
+  #table.history tr>:nth-child(3){grid-area:c;line-height:1.6}
+}
+/* Vertical dividers between columns */
+@media (max-width:700px){
+  #table.inventory tr>:nth-child(n+4):nth-child(-n+8),#table:is(.buy,.sell,.reports) tr>:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){padding:0 2px 0 3px;background:linear-gradient(#b9c4d8,#b9c4d8) left center/1px 11px no-repeat}
+  #table:is(.inventory,.buy,.sell,.reports) tr>td:nth-child(n+4):nth-child(-n+8){font-size:12px}
+  #table.history tr>:nth-child(1){padding-left:7px;background:linear-gradient(#b9c4d8,#b9c4d8) left center/1px 11px no-repeat}
+}
+@media (max-width:700px){#table.inventory tr>th:nth-child(5){font-size:9px;padding:0 0 0 2px;overflow-wrap:normal}}
