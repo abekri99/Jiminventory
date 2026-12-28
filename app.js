@@ -185,34 +185,6 @@ function titleBox(ws, last) {
   });
 }
 
-// Purchases, sales and summary files. They follow the From and To dates on the Reports tab.
-async function report(kind) {
-  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(kind);
-  const list = k => db.trades.filter(t => t.kind === k && (!from || t.date >= from) && (!to || t.date <= to));
-  const sum = k => list(k).reduce((a, t) => a + t.total, 0);
-  ws.addRow([`JEMAL ${kind.toUpperCase()}`]);
-  ws.addRow([from || to ? `From ${from || 'start'} to ${to || 'today'}` : 'All dates']);
-  if (kind === 'Summary') {
-    const s = stats();
-    ws.addRows([['Total sales', s.sales], ['Cost of goods sold', s.cogs], ['Net profit from sales', s.profit],
-      ['Profit margin %', Math.round(s.margin * 10) / 10], ['Total purchases', s.purchases], ['Cash flow', s.cash],
-      ['Stock value now', s.stock], ['Expired and expiring value', s.expiring], ['Low stock medicines', s.low]]);
-    if (s.estimated) ws.addRow([`Cost estimated for ${s.estimated} sale(s)`]);
-    ws.addRows([[], ['Top sellers', 'Sales'], ...s.top.map(m => [m.name, m.sales])]);
-    [44, 16].forEach((w, k) => ws.getColumn(k + 1).width = w);
-    ws.getColumn(2).numFmt = '#,##0.##';
-  } else {
-    const buy = kind === 'Purchases', k = buy ? 'buy' : 'sell';
-    ws.addRow(['Date', 'Medicine', buy ? 'Supplier' : 'Customer', ...(buy ? [] : ['Sold by']), 'Qty', 'Price', 'Total']);
-    list(k).forEach(t => ws.addRow([t.date, t.name, t.party, ...(buy ? [] : [t.seller]), t.qty, t.price, t.total]));
-    ws.addRow(['Total', ...Array(buy ? 4 : 5).fill(null), sum(k)]).font = { bold: true };
-    (buy ? [12, 44, 22, 8, 11, 13] : [12, 44, 22, 18, 8, 11, 13]).forEach((w, n) => ws.getColumn(n + 1).width = w);
-    ws.getRow(3).font = { bold: true };
-  }
-  titleBox(ws, kind === 'Summary' ? 'B' : kind === 'Purchases' ? 'F' : 'G');
-  await saveFile(`jemal-${kind.toLowerCase()}.xlsx`, await wb.xlsx.writeBuffer());
-}
-
 async function excel() {
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Inventory', { pageSetup: { fitToPage: true, fitToHeight: 0, paperSize: 9 } });
   ws.addRows([['JEMAL INVENTORY'], ['Annual inventory'], ['No', 'Medicine', 'Unit', 'Qty', 'Total Qty', 'Exp Date', 'Unit Price', 'Total Price']]);
@@ -229,11 +201,10 @@ async function excel() {
   }); });
   const stockValue = db.items.reduce((sum, i) => sum + total(i) * (i.price || 0), 0);
   ws.addRow([]);
-  [['Total stock value', stockValue]].forEach(([label, value]) => {
-    const row = ws.addRow([null, label, null, null, null, null, null, value]);
-    ['B', 'H'].forEach(c => row.getCell(c).font = { bold: true });
-    row.getCell('H').numFmt = '#,##0.##';
-  });
+  const quantity = db.items.reduce((sum, i) => sum + total(i), 0);
+  const row = ws.addRow([null, `Total inventory (${db.items.length} medicines)`, null, null, quantity, null, 'Total value', stockValue]);
+  ['B', 'E', 'G', 'H'].forEach(c => row.getCell(c).font = { bold: true });
+  row.getCell('H').numFmt = '#,##0.##';
   await saveFile('jemal-inventory.xlsx', await wb.xlsx.writeBuffer());
 }
 
@@ -351,11 +322,7 @@ function render() {
     `<button class="${t === tab ? 'on' : ''}" onclick="tab='${t}';query='';render()">${t}</button>`).join('');
   $('#tools').innerHTML = tools(); $('#table').className = tab.toLowerCase(); $('#table').innerHTML = rows();
 }
-$('#excel').onclick = () => open('Export to Excel',
-  `<div class="choices">${[['Inventory', '📦', 'Stock list with prices'], ['Purchases', '🛒', 'What you bought, from whom'],
-    ['Sales', '💵', 'What you sold, and to whom'], ['Summary', '📊', 'Profit, stock and top sellers']]
-    .map(([k, icon, text], n) => `<label class="choice"><input type="radio" name="kind" value="${k}" ${n ? '' : 'checked'}><span>${icon}</span><div><b>${k}</b><i>${text}</i></div></label>`).join('')}</div>`,
-  d => d.kind === 'Inventory' ? excel() : report(d.kind));
+$('#excel').onclick = () => excel().catch(e => open('Excel export failed', esc(e.message), () => {}));
 $('#backup').onclick = () => saveFile('jemal-inventory-backup.json', JSON.stringify(db)).catch(() => {});
 $('#restore').onchange = async e => {
   const text = await e.target.files[0].text(); e.target.value = '';
